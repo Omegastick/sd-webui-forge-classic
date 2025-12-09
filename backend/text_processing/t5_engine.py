@@ -120,6 +120,14 @@ class T5TextProcessingEngine:
 
             zs.extend(line_z_values)
 
+        # Pad all tensors to the same length before stacking
+        if zs:
+            max_len = max(z.shape[0] for z in zs)
+            for i, z in enumerate(zs):
+                if z.shape[0] < max_len:
+                    padding = torch.zeros(max_len - z.shape[0], z.shape[1], device=z.device, dtype=z.dtype)
+                    zs[i] = torch.cat([z, padding], dim=0)
+
         return torch.stack(zs)
 
     def process_tokens(self, batch_tokens, batch_multipliers):

@@ -101,6 +101,14 @@ class Qwen3TextProcessingEngine:
 
             zs.extend(line_z_values)
 
+        # Pad all tensors to the same length before stacking
+        if zs:
+            max_len = max(z.shape[0] for z in zs)
+            for i, z in enumerate(zs):
+                if z.shape[0] < max_len:
+                    padding = z[-1:].repeat(max_len - z.shape[0], 1)
+                    zs[i] = torch.cat([z, padding], dim=0)
+
         return torch.stack(zs)
 
     def process_embeds(self, batch_tokens):
